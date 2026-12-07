@@ -26,31 +26,14 @@ function selectTrack(t){
   show('readyPanel');
 }
 function play(){
-  if(!selected||launchAttempted)return;
-  launchAttempted=true;
-  const btn=$('manualPlay');
-  btn.disabled=true;
-  btn.textContent='Otwieram Spotify za 2…';
-  $('motionStatus').textContent='Odłóż telefon — Spotify otworzy się za chwilę.';
-  let remaining=2;
-  const timer=setInterval(()=>{
-    remaining--;
-    if(remaining>0){
-      btn.textContent=`Otwieram Spotify za ${remaining}…`;
-      return;
-    }
-    clearInterval(timer);
-    const id=trackIdFromText(selected.url);
-    if(id)window.location.href='spotify:track:'+id;
-    else window.location.href=selected.url;
-    setTimeout(()=>{
-      launchAttempted=false;
-      btn.disabled=false;
-      btn.textContent='Otwórz Spotify teraz';
-      $('motionStatus').textContent='Jeśli Spotify się nie otworzyło, spróbuj ponownie.';
-    },2500);
-  },1000);
+  if(!selected)return;
+  const id=trackIdFromText(selected.url);
+  if(!id){$('motionStatus').textContent='Nie udało się odczytać linku Spotify dla tej karty.';return;}
+  $('motionStatus').textContent='Otwieram utwór w Spotify…';
+  // iOS Safari requires the app deep link to be opened directly in the tap handler.
+  window.location.href='spotify:track:'+id;
 }
+
 $('startBtn').addEventListener('click', startCamera);
 $('stopBtn').addEventListener('click',()=>{stopCamera();show('intro')});
 $('showAnswer').addEventListener('click',()=>{if(!selected)return;$('answer').innerHTML=`${escapeHtml(selected.title)}<small>${escapeHtml(selected.artist)} • ${selected.year??'rok nieznany'}</small>`;$('answer').classList.remove('hidden')});
