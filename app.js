@@ -17,13 +17,15 @@ function scanFrame(){
  raf=requestAnimationFrame(scanFrame)
 }
 function stopCamera(){scanning=false;cancelAnimationFrame(raf);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
-function selectTrack(t){selected=t;launchAttempted=false;$('answer').classList.add('hidden');$('answer').innerHTML='';$('motionStatus').textContent='Czekam na odwrócenie telefonu…';show('readyPanel');enableMotion()}
+function selectTrack(t){selected=t;launchAttempted=false;$('answer').classList.add('hidden');$('answer').innerHTML='';$('motionStatus').textContent=motionEnabled?'Czujnik aktywny — odwróć telefon ekranem do dołu.':'Czujnik niedostępny. Możesz użyć przycisku Otwórz Spotify teraz.';show('readyPanel')}
+let motionEnabled=false;
 async function enableMotion(){
  if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
    try{const p=await DeviceOrientationEvent.requestPermission();if(p!=='granted'){$('motionStatus').textContent='Brak zgody na czujniki. Użyj przycisku Otwórz Spotify.';return}}catch(e){$('motionStatus').textContent='Nie udało się uzyskać dostępu do czujników.';return}
  }
+ window.removeEventListener('deviceorientation',orientationHandler);
  window.addEventListener('deviceorientation',orientationHandler);
- $('motionStatus').textContent='Czujnik aktywny — odwróć telefon ekranem do dołu.'
+ motionEnabled=true
 }
 function orientationHandler(e){
  // Face-down is commonly represented by beta near +/-180 degrees; device implementations vary.
@@ -39,7 +41,7 @@ function tryLaunch(){
  setTimeout(()=>{$('motionStatus').textContent='Jeśli Spotify się nie otworzyło, stuknij przycisk poniżej.';launchAttempted=false},1300)
 }
 function play(){if(!selected)return;const id=trackIdFromText(selected.url);if(id)window.location.href='spotify:track:'+id;else window.open(selected.url,'_blank')}
-$('startBtn').addEventListener('click',startCamera);
+$('startBtn').addEventListener('click',async()=>{await enableMotion();await startCamera()});
 $('stopBtn').addEventListener('click',()=>{stopCamera();show('intro')});
 $('manualPlay').addEventListener('click',play);
 $('showAnswer').addEventListener('click',()=>{if(!selected)return;$('answer').innerHTML=`${escapeHtml(selected.title)}<small>${escapeHtml(selected.artist)} • ${selected.year??'rok nieznany'}</small>`;$('answer').classList.remove('hidden')});
