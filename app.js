@@ -37,10 +37,10 @@ function tryLaunch(){
  if(!selected||launchAttempted)return;launchAttempted=true;
  // First attempt Spotify app deep link. iOS may block navigation initiated by a sensor event.
  const id=trackIdFromText(selected.url);
- if(id)window.location.href='spotify:track:'+id;
+ if(id)window.location.href='https://open.spotify.com/track/'+id;
  setTimeout(()=>{$('motionStatus').textContent='Jeśli Spotify się nie otworzyło, stuknij przycisk poniżej.';launchAttempted=false},1300)
 }
-function play(){if(!selected)return;const id=trackIdFromText(selected.url);if(id)window.location.href='spotify:track:'+id;else window.open(selected.url,'_blank')}
+function play(){if(!selected)return;const id=trackIdFromText(selected.url);if(id)window.location.href='https://open.spotify.com/track/'+id;else window.open(selected.url,'_blank')}
 $('startBtn').addEventListener('click',async()=>{await enableMotion();await startCamera()});
 $('stopBtn').addEventListener('click',()=>{stopCamera();show('intro')});
 $('manualPlay').addEventListener('click',play);
