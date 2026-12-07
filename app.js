@@ -51,6 +51,8 @@ function play(){
     },2500);
   },1000);
 }
+$('startBtn').addEventListener('click', startCamera);
+$('stopBtn').addEventListener('click',()=>{stopCamera();show('intro')});
 $('showAnswer').addEventListener('click',()=>{if(!selected)return;$('answer').innerHTML=`${escapeHtml(selected.title)}<small>${escapeHtml(selected.artist)} • ${selected.year??'rok nieznany'}</small>`;$('answer').classList.remove('hidden')});
 $('nextBtn').addEventListener('click',()=>{selected=null;show('intro')});
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
