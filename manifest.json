@@ -1,0 +1,9 @@
+{
+  "name": "Muzyczna Gra",
+  "short_name": "Muzyczna Gra",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#17152b",
+  "theme_color": "#17152b",
+  "icons": []
+}

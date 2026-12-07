@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17152b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<title>Muzyczna Gra</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+  <header><div class="brand">MUZYCZNA GRA</div><div class="sub">Twoja talia • 431 utworów</div></header>
+  <section id="intro" class="panel">
+    <div class="disc">♫</div>
+    <h1>Gotowi na rundę?</h1>
+    <p>Zeskanuj kod QR z karty. Tytuł i wykonawca pozostaną ukryte.</p>
+    <button id="startBtn" class="primary">Uruchom skaner</button>
+    <p class="tiny">Przy pierwszym uruchomieniu zezwól na dostęp do aparatu i ruchu telefonu.</p>
+  </section>
+  <section id="scannerPanel" class="panel hidden">
+    <div class="sectionTitle">SKANOWANIE KARTY</div>
+    <video id="video" playsinline muted></video>
+    <canvas id="canvas" hidden></canvas>
+    <p id="scanStatus" class="status">Ustaw kod QR w ramce</p>
+    <button id="stopBtn" class="secondary">Zatrzymaj skaner</button>
+  </section>
+  <section id="readyPanel" class="panel hidden">
+    <div class="sectionTitle">KARTA ROZPOZNANA</div>
+    <div class="success">✓</div>
+    <h2>Odwróć telefon ekranem do dołu</h2>
+    <p>Gdy telefon wykryje położenie ekranem w dół, spróbuje otworzyć utwór w Spotify.</p>
+    <div id="motionStatus" class="motion">Czekam na odwrócenie telefonu…</div>
+    <button id="manualPlay" class="primary">Otwórz Spotify teraz</button>
+    <button id="showAnswer" class="secondary">Pokaż odpowiedź</button>
+    <div id="answer" class="answer hidden"></div>
+    <button id="nextBtn" class="textButton">Zeskanuj następną kartę</button>
+  </section>
+  <footer>Wersja testowa • Odtwarzanie wymaga aplikacji Spotify</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
