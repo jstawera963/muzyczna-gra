@@ -1,4 +1,4 @@
-let tracks=[], stream=null, scanning=false, raf=0, selected=null, faceDown=false, launchAttempted=false;
+let tracks=[], stream=null, scanning=false, raf=0, selected=null, faceDown=false, launchAttempted=false, launchTimer=null;
 const $=id=>document.getElementById(id);
 fetch('tracks.json').then(r=>r.json()).then(x=>tracks=x).catch(()=>{$('scanStatus').textContent='Nie udało się wczytać bazy utworów.'});
 function show(id){['intro','scannerPanel','readyPanel'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
@@ -30,21 +30,26 @@ async function enableMotion(){
 function orientationHandler(e){
  // Face-down is commonly represented by beta near +/-180 degrees; device implementations vary.
  const down=Math.abs(e.beta)>150 && Math.abs(e.gamma)<35;
- if(down&&!faceDown){faceDown=true;$('motionStatus').textContent='Wykryto odwrócenie telefonu! Otwieram Spotify…';tryLaunch()}
- if(!down)faceDown=false;
+ if(down&&!faceDown){faceDown=true;$('motionStatus').textContent='Telefon odwrócony. Za 2 sekundy otworzę Spotify…';tryLaunch()}
+ if(!down){faceDown=false;if(launchTimer){clearTimeout(launchTimer);launchTimer=null;launchAttempted=false;$('motionStatus').textContent='Telefon ponownie ekranem do góry. Odwróć go, gdy będzie gotowy.'}}
 }
 function tryLaunch(){
  if(!selected||launchAttempted)return;launchAttempted=true;
- // First attempt Spotify app deep link. iOS may block navigation initiated by a sensor event.
- const id=trackIdFromText(selected.url);
- if(id)window.location.href='https://open.spotify.com/track/'+id;
- setTimeout(()=>{$('motionStatus').textContent='Jeśli Spotify się nie otworzyło, stuknij przycisk poniżej.';launchAttempted=false},1300)
+ // Two-second pause gives the player time to put the phone down.
+ launchTimer=setTimeout(()=>{
+   launchTimer=null;
+   if(!selected||!faceDown){launchAttempted=false;return}
+   const id=trackIdFromText(selected.url);
+   if(id)window.location.href='spotify:track:'+id;
+   else window.open(selected.url,'_blank');
+   setTimeout(()=>{$('motionStatus').textContent='Jeśli Spotify się nie otworzyło, stuknij przycisk poniżej.';launchAttempted=false},1300)
+ },2000)
 }
-function play(){if(!selected)return;const id=trackIdFromText(selected.url);if(id)window.location.href='https://open.spotify.com/track/'+id;else window.open(selected.url,'_blank')}
+function play(){if(!selected)return;const id=trackIdFromText(selected.url);if(id)window.location.href='spotify:track:'+id;else window.open(selected.url,'_blank')}
 $('startBtn').addEventListener('click',async()=>{await enableMotion();await startCamera()});
 $('stopBtn').addEventListener('click',()=>{stopCamera();show('intro')});
 $('manualPlay').addEventListener('click',play);
 $('showAnswer').addEventListener('click',()=>{if(!selected)return;$('answer').innerHTML=`${escapeHtml(selected.title)}<small>${escapeHtml(selected.artist)} • ${selected.year??'rok nieznany'}</small>`;$('answer').classList.remove('hidden')});
-$('nextBtn').addEventListener('click',()=>{window.removeEventListener('deviceorientation',orientationHandler);selected=null;show('intro')});
+$('nextBtn').addEventListener('click',()=>{if(launchTimer){clearTimeout(launchTimer);launchTimer=null}window.removeEventListener('deviceorientation',orientationHandler);selected=null;faceDown=false;launchAttempted=false;show('intro')});
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
